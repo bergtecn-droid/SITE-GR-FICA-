@@ -87,7 +87,7 @@ input,select,textarea{font-family:inherit}
     <h2 class="sec">Marca do portal</h2>
     <p class="subsec">Aqui o cliente coloca a cara dele no portal: o <b>nome</b>, a <b>logomarca</b> (aparece no topo, ao lado do nome) e a <b>foto de capa</b> (fundo da área grande "As melhores promoções").</p>
     <div class="bcard">
-      <div class="f"><label>Nome do portal (aparece no topo e no rodapé)</label><input id="mkNome" placeholder="PROMO AQUI"></div>
+      <div class="grid2"><div class="f"><label>Nome do portal (aparece no topo, rodapé e mensagens)</label><input id="mkNome" placeholder="PROMO AQUI"></div><div class="f"><label>Cidade/região (o texto pequeno ao lado do nome)</label><input id="mkRegiao" placeholder="Bragança e região"></div></div>
     </div>
     <div class="bcard">
       <div class="items-head">LOGOMARCA — aparece no topo, ao lado do nome</div>
@@ -242,12 +242,12 @@ async function bootAdmin(){
         const txt=await res.text();
         const m=txt.match(/let WA='(\d+)'/),m2=txt.match(/let IG='([^']+)'/),m3=txt.match(/let PROMOS=(\[.*?\]);/ms);
         if(m3){
-          cfg={wa:m?m[1]:'',ig:m2?m2[1]:'',promos:JSON.parse(m3[1]).map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''})),nome:'',logo:'',capa:''};
+          cfg={wa:m?m[1]:'',ig:m2?m2[1]:'',promos:JSON.parse(m3[1]).map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''})),nome:'',regiao:'',logo:'',capa:''};
           save();
         }
       }
     }catch(e){}
-    if(!cfg)cfg={wa:'',ig:'',promos:[],nome:'',logo:'',capa:''};
+    if(!cfg)cfg={wa:'',ig:'',promos:[],nome:'',regiao:'',logo:'',capa:''};
   }
   render();
 }
@@ -310,7 +310,11 @@ $('btnPublicar').addEventListener('click',async()=>{
     txt=txt.replace(/let IG='[^']*'/,()=>"let IG='"+(cfg.ig||'https://www.instagram.com/oficinadodesign.oficial/')+"'");
     const mine=cfg.promos.map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''}));
     txt=txt.replace(/let PROMOS=\[.*?\];\n/ms,()=>"let PROMOS="+JSON.stringify(mine)+";\n");
-    txt=txt.replace(/let BRAND=\{.*?\};\n/ms,()=>"let BRAND="+JSON.stringify({nome:cfg.nome||'PROMO AQUI',logo:cfg.logo||'',capa:cfg.capa||''})+";\n");
+    txt=txt.replace(/let BRAND=\{.*?\};\n/ms,()=>"let BRAND="+JSON.stringify({nome:cfg.nome||'PROMO AQUI',regiao:cfg.regiao||'Bragança e região',logo:cfg.logo||'',capa:cfg.capa||''})+";\n");
+    const N=cfg.nome||'PROMO AQUI',R=cfg.regiao||'Bragança e região',T=N+' — Promoções e ofertas de lojas em '+R;
+    txt=txt.replace(/<title>.*?<\/title>/s,()=>"<title>"+T+"</title>");
+    txt=txt.replace(/property="og:title" content="[^"]*"/,()=>'property="og:title" content="'+N+' — Ofertas do dia em '+R+'"');
+    txt=txt.replace(/property="og:description" content="[^"]*"/,()=>'property="og:description" content="'+cfg.promos.length+' lojas participantes, ofertas atualizadas todo dia em '+R+'. Veja a promoção, clique no WhatsApp e aproveite!"');
     const blob=new Blob([txt],{type:'text/html'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='promos-publicar.html';a.click();URL.revokeObjectURL(a.href);
     toast('Arquivo gerado! Envie ele no chat para eu publicar.');
@@ -368,11 +372,13 @@ function resizeImg(file,maxw,maxh,cb){
 }
 function renderMarca(){
   $('mkNome').value=cfg.nome||'';
+  $('mkRegiao').value=cfg.regiao||'';
   const lp=$('mkLogoPrev'),cp=$('mkCapaPrev');
   if(cfg.logo){lp.src=cfg.logo;lp.style.display='';}else{lp.style.display='none';}
   if(cfg.capa){cp.src=cfg.capa;cp.style.display='';}else{cp.style.display='none';}
 }
 $('mkNome').addEventListener('input',e=>{cfg.nome=e.target.value;markDirty();});
+$('mkRegiao').addEventListener('input',e=>{cfg.regiao=e.target.value;markDirty();});
 $('mkLogoBtn').addEventListener('click',()=>$('mkLogoFile').click());
 $('mkLogoFile').addEventListener('change',e=>{if(e.target.files[0])resizeImg(e.target.files[0],400,400,u=>{cfg.logo=u;markDirty();renderMarca();toast('Logomarca carregada!');});});
 $('mkLogoDel').addEventListener('click',()=>{cfg.logo='';markDirty();renderMarca();});
