@@ -76,7 +76,7 @@ input,select,textarea{font-family:inherit}
   </div>
 
   <div class="tabs">
-    <button class="tab active" data-t="marca">🎨 Marca do portal</button>
+    <button class="tab active" data-t="marca">🎨 Marca e textos</button>
     <button class="tab" data-t="ofertas">🏷️ Ofertas</button>
     <button class="tab" data-t="contato">💬 Contato do portal</button>
     <button class="tab" data-t="backup">📦 Backup</button>
@@ -85,9 +85,28 @@ input,select,textarea{font-family:inherit}
 
   <div class="panel active" id="pan-marca">
     <h2 class="sec">Marca do portal</h2>
-    <p class="subsec">Aqui o cliente coloca a cara dele no portal: o <b>nome</b>, a <b>logomarca</b> (aparece no topo, ao lado do nome) e a <b>foto de capa</b> (fundo da área grande "As melhores promoções").</p>
+    <p class="subsec">Aqui o cliente coloca a cara dele no portal: o <b>nome</b>, a <b>logomarca</b>, a <b>foto de capa</b> (fundo da área grande do topo) e <b>todos os textos</b> — frases do topo, caixa de anúncio e rodapé. Campo vazio = volta ao padrão ou esconde.</p>
     <div class="bcard">
       <div class="grid2"><div class="f"><label>Nome do portal (aparece no topo, rodapé e mensagens)</label><input id="mkNome" placeholder="PROMO AQUI"></div><div class="f"><label>Cidade/região (o texto pequeno ao lado do nome)</label><input id="mkRegiao" placeholder="Bragança e região"></div></div>
+    </div>
+    <div class="bcard">
+      <div class="items-head">TEXTOS DO TOPO E DA CAIXA DE ANÚNCIO</div>
+      <div class="grid2">
+        <div class="f fdesc"><label>Frase grande do topo (use *palavra* para destacar em laranja)</label><input id="mkHero1" placeholder="As *melhores promoções* das lojas da nossa região, num lugar só"></div>
+        <div class="f fdesc"><label>Frase menor do topo (subtítulo)</label><input id="mkHero2" placeholder="Ofertas de mercado, farmácia, restaurante..."></div>
+        <div class="f fdesc"><label>Título da caixa "Tem uma loja?"</label><input id="mkAnTitulo" placeholder="📣 Tem uma loja? Anuncie sua promoção aqui!"></div>
+        <div class="f fdesc"><label>Texto da caixa "Tem uma loja?"</label><input id="mkAnTxt" placeholder="Seu anúncio aparece pra toda a região..."></div>
+      </div>
+    </div>
+    <div class="bcard">
+      <div class="items-head">RODAPÉ — a linha de baixo do portal</div>
+      <div class="grid2">
+        <div class="f fdesc"><label>Linha de crédito (quem produz o portal — vazio esconde)</label><input id="mkRod" placeholder="Um produto Oficina do Design · Sites, cardápios digitais e portais"></div>
+        <div class="f"><label>Telefone no rodapé (vazio esconde)</label><input id="mkRodTel" placeholder="(91) 98160-4336"></div>
+        <div class="f"><label>Instagram no rodapé (vazio esconde)</label><input id="mkRodIg" placeholder="@oficinadodesign.oficial"></div>
+        <div class="f"><label>Link extra — texto (vazio esconde)</label><input id="mkRodLinkTxt" placeholder="Conheça o Cardápio Digital"></div>
+        <div class="f"><label>Link extra — endereço (https://...)</label><input id="mkRodLinkUrl" placeholder="../cardapio-demo.html ou https://..."></div>
+      </div>
     </div>
     <div class="bcard">
       <div class="items-head">LOGOMARCA — aparece no topo, ao lado do nome</div>
@@ -235,14 +254,26 @@ async function enter(){
 }
 async function bootAdmin(){
   cfg=loadCfg();
+  if(cfg&&cfg.rod==null){
+    try{
+      const res=await fetch('index.html');
+      if(res.ok){
+        const txt=await res.text();
+        const mb=txt.match(/let BRAND=(\{.*?\});\n/ms);
+        if(mb){let B={};try{B=JSON.parse(mb[1]);}catch(e){}['hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl'].forEach(k=>{if(cfg[k]==null)cfg[k]=B[k]||'';});save();}
+      }
+    }catch(e){}
+  }
   if(!cfg){
     try{
       const res=await fetch('index.html');
       if(res.ok){
         const txt=await res.text();
-        const m=txt.match(/let WA='(\d+)'/),m2=txt.match(/let IG='([^']+)'/),m3=txt.match(/let PROMOS=(\[.*?\]);/ms);
+        const m=txt.match(/let WA='(\d+)'/),m2=txt.match(/let IG='([^']+)'/),m3=txt.match(/let PROMOS=(\[.*?\]);/ms),m4=txt.match(/let BRAND=(\{.*?\});\n/ms);
         if(m3){
-          cfg={wa:m?m[1]:'',ig:m2?m2[1]:'',promos:JSON.parse(m3[1]).map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''})),nome:'',regiao:'',logo:'',capa:''};
+          let B={};try{B=JSON.parse(m4?m4[1]:'{}');}catch(e){}
+          cfg={wa:m?m[1]:'',ig:m2?m2[1]:'',promos:JSON.parse(m3[1]).map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''}))};
+          ['nome','regiao','logo','capa','hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl'].forEach(k=>{cfg[k]=B[k]||'';});
           save();
         }
       }
@@ -310,7 +341,7 @@ $('btnPublicar').addEventListener('click',async()=>{
     txt=txt.replace(/let IG='[^']*'/,()=>"let IG='"+(cfg.ig||'https://www.instagram.com/oficinadodesign.oficial/')+"'");
     const mine=cfg.promos.map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''}));
     txt=txt.replace(/let PROMOS=\[.*?\];\n/ms,()=>"let PROMOS="+JSON.stringify(mine)+";\n");
-    txt=txt.replace(/let BRAND=\{.*?\};\n/ms,()=>"let BRAND="+JSON.stringify({nome:cfg.nome||'PROMO AQUI',regiao:cfg.regiao||'Bragança e região',logo:cfg.logo||'',capa:cfg.capa||''})+";\n");
+    txt=txt.replace(/let BRAND=\{.*?\};\n/ms,()=>"let BRAND="+JSON.stringify({nome:cfg.nome||'PROMO AQUI',regiao:cfg.regiao||'Bragança e região',logo:cfg.logo||'',capa:cfg.capa||'',hero1:cfg.hero1||'',hero2:cfg.hero2||'',anTitulo:cfg.anTitulo||'',anTxt:cfg.anTxt||'',rod:cfg.rod||'',rodTel:cfg.rodTel||'',rodIg:cfg.rodIg||'',rodLinkTxt:cfg.rodLinkTxt||'',rodLinkUrl:cfg.rodLinkUrl||''})+";\n");
     const N=cfg.nome||'PROMO AQUI',R=cfg.regiao||'Bragança e região',T=N+' — Promoções e ofertas de lojas em '+R;
     txt=txt.replace(/<title>.*?<\/title>/s,()=>"<title>"+T+"</title>");
     txt=txt.replace(/property="og:title" content="[^"]*"/,()=>'property="og:title" content="'+N+' — Ofertas do dia em '+R+'"');
@@ -373,12 +404,14 @@ function resizeImg(file,maxw,maxh,cb){
 function renderMarca(){
   $('mkNome').value=cfg.nome||'';
   $('mkRegiao').value=cfg.regiao||'';
+  ['hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl'].forEach(k=>{const el=$('mk'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.value=cfg[k]||'';});
   const lp=$('mkLogoPrev'),cp=$('mkCapaPrev');
   if(cfg.logo){lp.src=cfg.logo;lp.style.display='';}else{lp.style.display='none';}
   if(cfg.capa){cp.src=cfg.capa;cp.style.display='';}else{cp.style.display='none';}
 }
 $('mkNome').addEventListener('input',e=>{cfg.nome=e.target.value;markDirty();});
 $('mkRegiao').addEventListener('input',e=>{cfg.regiao=e.target.value;markDirty();});
+['hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl'].forEach(k=>{const el=$('mk'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.addEventListener('input',e=>{cfg[k]=e.target.value;markDirty();});});
 $('mkLogoBtn').addEventListener('click',()=>$('mkLogoFile').click());
 $('mkLogoFile').addEventListener('change',e=>{if(e.target.files[0])resizeImg(e.target.files[0],400,400,u=>{cfg.logo=u;markDirty();renderMarca();toast('Logomarca carregada!');});});
 $('mkLogoDel').addEventListener('click',()=>{cfg.logo='';markDirty();renderMarca();});
