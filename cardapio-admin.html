@@ -78,6 +78,7 @@ p.subsec{color:var(--muted);font-size:.92rem;margin-bottom:18px;line-height:1.5}
     <input type="password" id="pw1" placeholder="Sua senha">
     <input type="password" id="pw2" placeholder="Confirme a senha" style="display:none">
     <button class="btn btn-acc" id="lgBtn">Entrar</button>
+    <button class="btn btn-ghost" id="btnForgot" style="width:auto;font-size:.8rem;margin-top:8px">Esqueci minha senha</button>
     <p style="margin-top:14px;font-size:.78rem;color:var(--muted)">A senha fica salva apenas neste navegador.<br><a class="link-muted" href="cardapio-demo.html">← Ver o cardápio</a></p>
   </div>
 </div>
@@ -546,6 +547,14 @@ document.getElementById('btnLogout').addEventListener('click',logout);
 document.getElementById('lgBtn').addEventListener('click',tryLogin);
 document.getElementById('pw1').addEventListener('keydown',e=>{if(e.key==='Enter')tryLogin();});
 document.getElementById('pw2').addEventListener('keydown',e=>{if(e.key==='Enter')tryLogin();});
+document.getElementById('btnForgot').addEventListener('click',async()=>{
+  const cod=(prompt('Digite o código de recuperação para criar uma senha nova:')||'').trim();
+  if(!cod)return;
+  if(cod.toUpperCase()!=='OFICINA2026'){alert('Código incorreto. Ele foi fornecido pela Oficina do Design no chat.');return;}
+  localStorage.removeItem(HASH_KEY);
+  sessionStorage.removeItem(SESSION_KEY);
+  location.reload();
+});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 
 (async function init(){
