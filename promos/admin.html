@@ -90,6 +90,13 @@ input,select,textarea{font-family:inherit}
       <div class="grid2"><div class="f"><label>Nome do portal (vazio = usa só a logomarca, sem texto)</label><input id="mkNome" placeholder="PROMO AQUI"></div><div class="f"><label>Cidade/região (o texto pequeno ao lado do nome)</label><input id="mkRegiao" placeholder="Bragança e região"></div></div>
     </div>
     <div class="bcard">
+      <div class="items-head">COR DO DESTAQUE — a palavra colorida no topo (marca-texto)</div>
+      <div class="grid2">
+        <div class="f"><label>Escolher a cor</label><input type="color" id="mkAcento" value="#ffb27a" style="height:46px;width:100%;padding:4px;background:#fff;border:1px solid var(--line);border-radius:10px;cursor:pointer"></div>
+        <div class="f"><label>&nbsp;</label><button class="btn btn-ghost" id="mkAcentoPad" style="width:auto">↩️ Voltar à cor padrão (laranja)</button></div>
+      </div>
+    </div>
+    <div class="bcard">
       <div class="items-head">TEXTOS DO TOPO E DA CAIXA DE ANÚNCIO</div>
       <div class="grid2">
         <div class="f fdesc"><label>Frase grande do topo (use *palavra* para destacar em laranja)</label><input id="mkHero1" placeholder="As *melhores promoções* das lojas da nossa região, num lugar só"></div>
@@ -261,7 +268,7 @@ async function bootAdmin(){
       if(res.ok){
         const txt=await res.text();
         const mb=txt.match(/let BRAND=(\{.*?\});\n/ms);
-        if(mb){let B={};try{B=JSON.parse(mb[1]);}catch(e){}['hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl'].forEach(k=>{if(cfg[k]==null)cfg[k]=B[k]||'';});if(!cfg.nome)cfg.nome=B.nome||'';if(!cfg.regiao)cfg.regiao=B.regiao||'';save();}
+        if(mb){let B={};try{B=JSON.parse(mb[1]);}catch(e){}['hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl','acento'].forEach(k=>{if(cfg[k]==null)cfg[k]=B[k]||'';});if(!cfg.nome)cfg.nome=B.nome||'';if(!cfg.regiao)cfg.regiao=B.regiao||'';save();}
       }
     }catch(e){}
   }
@@ -273,13 +280,13 @@ async function bootAdmin(){
         const m=txt.match(/let WA='(\d+)'/),m2=txt.match(/let IG='([^']+)'/),m3=txt.match(/let PROMOS=(\[.*?\]);/ms),m4=txt.match(/let BRAND=(\{.*?\});\n/ms);
         if(m3){
           let B={};try{B=JSON.parse(m4?m4[1]:'{}');}catch(e){}
-          cfg={wa:m?m[1]:'',ig:m2?m2[1]:'',promos:JSON.parse(m3[1]).map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''}))};
-          ['nome','regiao','logo','capa','hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl'].forEach(k=>{cfg[k]=B[k]||'';});
+          cfg={wa:m?m[1]:'',ig:m2?m2[1]:'',promos:JSON.parse(m3[1]).map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||'',wa:p.wa||'',ig:p.ig||''}))};
+          ['nome','regiao','logo','capa','hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl','acento'].forEach(k=>{cfg[k]=B[k]||'';});
           save();
         }
       }
     }catch(e){}
-    if(!cfg)cfg={wa:'',ig:'',promos:[],nome:'',regiao:'',logo:'',capa:'',hero1:'',hero2:'',anTitulo:'',anTxt:'',rod:'',rodTel:'',rodIg:'',rodLinkTxt:'',rodLinkUrl:''};
+    if(!cfg)cfg={wa:'',ig:'',promos:[],nome:'',regiao:'',logo:'',capa:'',hero1:'',hero2:'',anTitulo:'',anTxt:'',rod:'',rodTel:'',rodIg:'',rodLinkTxt:'',rodLinkUrl:'',acento:''};
   }
   render();
 }
@@ -304,9 +311,12 @@ function render(){
       +'<option value="Última chance"'+(p.tag==='Última chance'?' selected':'')+'>⏳ Última chance</option>'
       +'</select></div>'
       +'<div class="f fdesc"><label>Detalhes</label><input data-i="'+i+'" data-f="d" value="'+esc(p.d)+'"></div>'
+      +'</div><div class="grid2">'
+      +'<div class="f"><label>WhatsApp da LOJA (vazio = usa o do portal)</label><input data-i="'+i+'" data-f="wa" inputmode="tel" value="'+esc(p.wa||'')+'"></div>'
+      +'<div class="f fdesc"><label>Instagram da LOJA (@ ou link — vazio = usa o do portal)</label><input data-i="'+i+'" data-f="ig" value="'+esc(p.ig||'')+'"></div>'
       +'</div>'
       +'<div class="mkrow"><img class="mkprev" data-ph="'+i+'" alt="Foto da oferta" style="display:none"><div>'
-      +'<button class="btn btn-ghost" data-up="'+i+'" style="width:auto">🖼️ Enviar foto do produto/loja</button> '
+      +'<button class="btn btn-ghost" data-up="'+i+'" style="width:auto">🖼️ Enviar foto/logo do produto ou da loja</button> '
       +'<button class="btn btn-ghost" data-updel="'+i+'" style="width:auto;color:#b3261e">✖ Remover foto</button>'
       +'<p class="hint">Foto do produto ou da fachada da loja — aparece no cartão e no detalhe da oferta no portal.</p>'
       +'</div></div><input type="file" accept="image/*" style="display:none" data-upfile="'+i+'">'
@@ -316,7 +326,7 @@ function render(){
     if(ph&&cfg.promos[i].f){ph.src=cfg.promos[i].f;ph.style.display='';}
   });
   box.querySelectorAll('[data-f]').forEach(el=>{
-    const upd=()=>{const i=+el.dataset.i,f=el.dataset.f;cfg.promos[i][f]=(f==='de'||f==='por')?(Number(el.value)||0):el.value;markDirty();};
+    const upd=()=>{const i=+el.dataset.i,f=el.dataset.f;cfg.promos[i][f]=(f==='de'||f==='por')?(Number(el.value)||0):(f==='wa'?el.value.replace(/\D/g,''):el.value);markDirty();};
     el.addEventListener('input',upd);el.addEventListener('change',upd);
   });
   box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
@@ -359,9 +369,9 @@ $('btnPublicar').addEventListener('click',async()=>{
     let txt=await res.text();
     txt=txt.replace(/let WA='\d+'/,()=>"let WA='"+(cfg.wa||'5591981604336')+"'");
     txt=txt.replace(/let IG='[^']*'/,()=>"let IG='"+(cfg.ig||'https://www.instagram.com/oficinadodesign.oficial/')+"'");
-    const mine=cfg.promos.map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''}));
+    const mine=cfg.promos.map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||'',wa:p.wa||'',ig:p.ig||''}));
     txt=txt.replace(/let PROMOS=\[.*?\];\n/ms,()=>"let PROMOS="+JSON.stringify(mine)+";\n");
-    txt=txt.replace(/let BRAND=\{.*?\};\n/ms,()=>"let BRAND="+JSON.stringify({nome:cfg.nome||'',regiao:cfg.regiao||'',logo:cfg.logo||'',capa:cfg.capa||'',hero1:cfg.hero1||'',hero2:cfg.hero2||'',anTitulo:cfg.anTitulo||'',anTxt:cfg.anTxt||'',rod:cfg.rod||'',rodTel:cfg.rodTel||'',rodIg:cfg.rodIg||'',rodLinkTxt:cfg.rodLinkTxt||'',rodLinkUrl:cfg.rodLinkUrl||''})+";\n");
+    txt=txt.replace(/let BRAND=\{.*?\};\n/ms,()=>"let BRAND="+JSON.stringify({nome:cfg.nome||'',regiao:cfg.regiao||'',logo:cfg.logo||'',capa:cfg.capa||'',hero1:cfg.hero1||'',hero2:cfg.hero2||'',anTitulo:cfg.anTitulo||'',anTxt:cfg.anTxt||'',rod:cfg.rod||'',rodTel:cfg.rodTel||'',rodIg:cfg.rodIg||'',rodLinkTxt:cfg.rodLinkTxt||'',rodLinkUrl:cfg.rodLinkUrl||'',acento:cfg.acento||''})+";\n");
     const N=cfg.nome||'',R=cfg.regiao||'Bragança e região',T=(N?N+' — ':'')+'Promoções e ofertas de lojas em '+R;
     txt=txt.replace(/<title>.*?<\/title>/s,()=>"<title>"+T+"</title>");
     txt=txt.replace(/property="og:title" content="[^"]*"/,()=>'property="og:title" content="'+(N?N+' — ':'')+'Ofertas do dia em '+R+'"');
@@ -426,6 +436,7 @@ function renderMarca(){
   const ad=$('adTitle');if(ad)ad.textContent=at;
   $('mkNome').value=cfg.nome||'';
   $('mkRegiao').value=cfg.regiao||'';
+  const ac=$('mkAcento');if(ac)ac.value=cfg.acento||'#ffb27a';
   ['hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl'].forEach(k=>{const el=$('mk'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.value=cfg[k]||'';});
   const lp=$('mkLogoPrev'),cp=$('mkCapaPrev');
   if(cfg.logo){lp.src=cfg.logo;lp.style.display='';}else{lp.style.display='none';}
@@ -434,6 +445,8 @@ function renderMarca(){
 $('mkNome').addEventListener('input',e=>{cfg.nome=e.target.value;markDirty();});
 $('mkRegiao').addEventListener('input',e=>{cfg.regiao=e.target.value;markDirty();});
 ['hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl'].forEach(k=>{const el=$('mk'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.addEventListener('input',e=>{cfg[k]=e.target.value;markDirty();});});
+const acEl=$('mkAcento');if(acEl)acEl.addEventListener('input',e=>{cfg.acento=e.target.value;markDirty();});
+const acPad=$('mkAcentoPad');if(acPad)acPad.addEventListener('click',()=>{cfg.acento='';markDirty();renderMarca();toast('Cor padrão (laranja) restaurada.');});
 $('mkLogoBtn').addEventListener('click',()=>$('mkLogoFile').click());
 $('mkLogoFile').addEventListener('change',e=>{if(e.target.files[0])resizeImg(e.target.files[0],400,400,u=>{cfg.logo=u;markDirty();renderMarca();toast('Logomarca carregada!');});});
 $('mkLogoDel').addEventListener('click',()=>{cfg.logo='';markDirty();renderMarca();});
