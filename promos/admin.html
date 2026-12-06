@@ -425,7 +425,7 @@ function resizeImg(file,maxw,maxh,cb){
       let w=img.width,h=img.height;const r=Math.min(maxw/w,maxh/h,1);w=Math.round(w*r);h=Math.round(h*r);
       const cv=document.createElement('canvas');cv.width=w;cv.height=h;
       cv.getContext('2d').drawImage(img,0,0,w,h);
-      cb(cv.toDataURL('image/jpeg',0.85));
+      const pngOk=maxw<=400&&/png/i.test(file.type);cb(cv.toDataURL(pngOk?'image/png':'image/jpeg',0.85));
     };
     img.src=e.target.result;
   };
