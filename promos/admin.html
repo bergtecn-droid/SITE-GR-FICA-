@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administração — PROMO AQUI</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏷️</text></svg>">
+<style>
+:root{--ink:#221610;--muted:#8a7767;--acc:#e8541e;--acc2:#c9331a;--ok:#1f7a3f;--bg:#f6f1e9;--line:#e2d3bd}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.login-card{background:#fff;border-radius:20px;box-shadow:0 24px 60px -24px rgba(80,40,10,.4);padding:34px 30px;width:100%;max-width:380px;text-align:center}
+.logo{width:58px;height:58px;border-radius:16px;background:linear-gradient(140deg,#e8541e,#c9331a);color:#fff;font-weight:900;font-size:1.3rem;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.login-card h1{font-size:1.25rem}
+.login-card .sub{font-size:.85rem;color:var(--muted);margin:6px 0 18px}
+input,select,textarea{font-family:inherit}
+.login-card input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:.95rem;margin-bottom:10px;outline:0}
+.login-card input:focus{border-color:var(--acc)}
+.btn{border:0;border-radius:12px;padding:13px 18px;font-weight:800;font-size:.95rem;cursor:pointer;width:100%;background:var(--acc);color:#fff}
+.btn:hover{filter:brightness(1.06)}
+.btn-ghost{background:#fff;color:#5c4a3a;border:1.5px solid var(--line)}
+.st{font-size:.78rem;color:var(--muted)}
+.link-muted{color:var(--muted);text-decoration:none}
+.shell{max-width:940px;margin:0 auto;padding:20px 16px 90px}
+.admin-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.admin-top .lg{width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,#e8541e,#c9331a);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.admin-top b{font-size:1.1rem}
+.admin-top button.sair{margin-left:auto;background:#fff;border:1.5px solid var(--line);color:#5c4a3a;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
+.tabs{display:flex;gap:8px;margin:14px 0 20px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--line);background:#fff;color:#5c4a3a;padding:9px 16px;border-radius:999px;font-weight:700;font-size:.86rem;cursor:pointer}
+.tab.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.panel{display:none}
+.panel.active{display:block}
+.sec{font-size:1.15rem;margin-bottom:6px}
+.subsec{font-size:.85rem;color:var(--muted);margin-bottom:16px}
+.bcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.f label{display:block;font-size:.74rem;font-weight:800;color:#5c4a3a;margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:.9rem;outline:0;background:#fffdf8}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--acc)}
+.fdesc{grid-column:span 2}
+.ffull{grid-column:1/-1}
+.items-head{font-size:.78rem;font-weight:900;letter-spacing:.08em;color:var(--acc2);margin-bottom:10px}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:30}
+.savebar .in{max-width:940px;margin:0 auto;width:100%;display:flex;gap:12px;align-items:center}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#221610;color:#fff;padding:11px 20px;border-radius:999px;font-size:.85rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.toast.on{opacity:1}
+@media(max-width:560px){.fdesc{grid-column:1/-1}}
+</style>
+</head>
+<body>
+
+<div class="login-wrap" id="loginView">
+  <div class="login-card">
+    <div class="logo">🏷️</div>
+    <h1 id="lgTitle">Administração — PROMO AQUI</h1>
+    <p class="sub" id="lgSub">Área exclusiva do portal de promoções. Edite ofertas, lojas e contatos.</p>
+    <input type="password" id="pw1" placeholder="Sua senha">
+    <input type="password" id="pw2" placeholder="Confirme a senha" style="display:none">
+    <button class="btn" id="lgBtn">Entrar</button>
+    <button class="btn btn-ghost" id="btnForgot" style="width:auto;font-size:.8rem;margin-top:8px">Esqueci minha senha</button>
+    <p style="margin-top:14px;font-size:.76rem;color:var(--muted)">A senha fica salva apenas neste navegador.<br><a class="link-muted" href="index.html">← Ver o portal</a></p>
+  </div>
+</div>
+
+<div class="shell" id="adminView" style="display:none">
+  <div class="admin-top">
+    <div class="lg">🏷️</div>
+    <div><b>Administração — PROMO AQUI</b><br><span class="st" id="saveStatus">—</span></div>
+    <button class="sair" id="btnLogout">Sair</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-t="ofertas">🏷️ Ofertas</button>
+    <button class="tab" data-t="contato">💬 Contato do portal</button>
+    <button class="tab" data-t="backup">📦 Backup</button>
+    <button class="tab" data-t="senha">🔑 Senha</button>
+  </div>
+
+  <div class="panel active" id="pan-ofertas">
+    <h2 class="sec">Ofertas do portal</h2>
+    <p class="subsec">Adicione, edite preços e textos ou remova promoções. As mudanças aparecem no portal no SEU navegador; para o cliente ver, use o botão 📤 Publicar e me envie o arquivo no chat.</p>
+    <div id="promBox"></div>
+    <button class="btn btn-ghost" id="pmAdd" style="width:auto">➕ Adicionar promoção</button>
+    <div class="bcard" style="margin-top:16px">
+      <p class="subsec"><b>📢 Publicar:</b> clique para gerar o arquivo do portal com as ofertas novas e <b>me envie no chat</b> — eu publico pra todo mundo ver.</p>
+      <button class="btn" id="btnPublicar" style="width:auto">📤 Gerar portal com as promoções novas</button>
+    </div>
+  </div>
+
+  <div class="panel" id="pan-contato">
+    <h2 class="sec">Contato do portal</h2>
+    <p class="subsec">Estes contatos são usados em todos os botões do portal (ofertas, patrocinadores, cadastro e anuncie aqui).</p>
+    <div class="bcard">
+      <div class="grid2">
+        <div class="f"><label>WhatsApp do portal (só números, com DDI/DDD)</label><input id="pmWa" inputmode="tel" placeholder="5591981604336"></div>
+        <div class="f"><label>Instagram do portal</label><input id="pmIg" placeholder="https://www.instagram.com/..."></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="pan-backup">
+    <h2 class="sec">Backup</h2>
+    <p class="subsec">Salve um arquivo com todas as suas ofertas e contatos — pode importar em outro celular ou navegador.</p>
+    <div class="bcard">
+      <button class="btn btn-ghost" id="btnExport" style="width:auto">⬇️ Baixar backup (.json)</button>
+      <p style="margin:12px 0 6px;font-size:.85rem;font-weight:700">Importar backup:</p>
+      <input type="file" id="fileImport" accept="application/json">
+    </div>
+    <div class="bcard">
+      <p class="subsec"><b>⚠️ Restaurar padrão:</b> volta às 64 ofertas originais do portal. Suas edições serão perdidas.</p>
+      <button class="btn btn-ghost" id="btnReset" style="width:auto;color:#b3261e">↩️ Restaurar ofertas originais</button>
+    </div>
+  </div>
+
+  <div class="panel" id="pan-senha">
+    <h2 class="sec">Trocar senha</h2>
+    <div class="bcard">
+      <div class="grid2">
+        <div class="f"><label>Senha atual</label><input type="password" id="swOld"></div>
+        <div class="f"><label>Nova senha</label><input type="password" id="swNew"></div>
+        <div class="f"><label>Confirmar nova senha</label><input type="password" id="swNew2"></div>
+      </div>
+      <button class="btn" id="swBtn" style="margin-top:12px">Salvar nova senha</button>
+    </div>
+  </div>
+</div>
+
+<div class="savebar" id="saveBar" style="display:none"><div class="in">
+  <span class="st" id="barStatus">Tudo salvo</span>
+  <button class="btn" id="btnSave" style="width:auto">💾 Salvar alterações</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const HASH_KEY='sd-promos-admin-hash';
+const SESSION_KEY='sd-promos-admin-session';
+const CFG_KEY='sd-promos';
+const RESET_CODE='PROMO2026';
+let cfg=null,dirty=false;
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);}
+async function sha256(txt){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');}
+function markDirty(){dirty=true;$('saveStatus').textContent='● alterações não salvas';$('barStatus').textContent='● alterações não salvas';}
+function save(){localStorage.setItem(CFG_KEY,JSON.stringify(cfg));dirty=false;$('saveStatus').textContent='✓ salvo às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});$('barStatus').textContent='✓ salvo';toast('Salvo! Abra o portal para conferir.');}
+function loadCfg(){try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||'null');if(c&&Array.isArray(c.promos))return c;}catch(e){}return null;}
+
+/* ---- login ---- */
+document.getElementById('lgBtn').addEventListener('click',async()=>{
+  const p1=$('pw1').value,p2=$('pw2').value;
+  if(!p1){alert('Digite a senha.');return;}
+  const stored=localStorage.getItem(HASH_KEY);
+  if(!stored){
+    if(p1!==p2){alert('As senhas não conferem.');return;}
+    if(p1.length<4){alert('Use pelo menos 4 caracteres.');return;}
+    localStorage.setItem(HASH_KEY,await sha256(p1));
+    sessionStorage.setItem(SESSION_KEY,'1');
+    enter();
+  }else{
+    if(await sha256(p1)!==stored){alert('Senha incorreta.');return;}
+    sessionStorage.setItem(SESSION_KEY,'1');
+    enter();
+  }
+});
+['pw1','pw2'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('lgBtn').click();}));
+$('btnForgot').addEventListener('click',()=>{
+  const cod=(prompt('Digite o código de recuperação para criar uma senha nova:')||'').trim();
+  if(!cod)return;
+  if(cod.toUpperCase()!==RESET_CODE){alert('Código incorreto. Ele foi fornecido pelo suporte no chat.');return;}
+  localStorage.removeItem(HASH_KEY);
+  sessionStorage.removeItem(SESSION_KEY);
+  location.reload();
+});
+$('btnLogout').addEventListener('click',()=>{sessionStorage.removeItem(SESSION_KEY);location.reload();});
+
+/* ---- entrada ---- */
+(async function init(){
+  const hash=localStorage.getItem(HASH_KEY);
+  if(!hash){
+    $('lgTitle').textContent='Criar sua senha';
+    $('lgSub').textContent='Primeiro acesso: escolha uma senha para proteger a administração do portal de promoções.';
+    $('pw2').style.display='';
+    $('lgBtn').textContent='Criar senha e entrar';
+  }
+  if(sessionStorage.getItem(SESSION_KEY)==='1')enter();
+})();
+
+/* ---- painel ---- */
+const PCATS={merc:'🛒 Mercado & Açougue',farm:'💊 Farmácia & Saúde',rest:'🍔 Restaurantes & Lanches',moda:'👗 Moda & Calçados',casa:'🏗️ Casa & Construção',pet:'🐾 Pet & Agro',beleza:'💇 Beleza & Bem-estar',tec:'📱 Tecnologia',serv:'⛽ Postos & Serviços',doce:'🍰 Doces & Cafeteria'};
+async function enter(){
+  $('loginView').style.display='none';
+  $('adminView').style.display='';
+  $('saveBar').style.display='flex';
+  if(!cfg)await bootAdmin();
+}
+async function bootAdmin(){
+  cfg=loadCfg();
+  if(!cfg){
+    try{
+      const res=await fetch('index.html');
+      if(res.ok){
+        const txt=await res.text();
+        const m=txt.match(/let WA='(\d+)'/),m2=txt.match(/let IG='([^']+)'/),m3=txt.match(/let PROMOS=(\[.*?\]);/ms);
+        if(m3){
+          cfg={wa:m?m[1]:'',ig:m2?m2[1]:'',promos:JSON.parse(m3[1]).map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''}))};
+          save();
+        }
+      }
+    }catch(e){}
+    if(!cfg)cfg={wa:'',ig:'',promos:[]};
+  }
+  render();
+}
+function render(){
+  $('pmWa').value=cfg.wa||'';
+  $('pmIg').value=cfg.ig||'';
+  const box=$('promBox');box.innerHTML='';
+  cfg.promos.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='bcard';
+    d.innerHTML='<div class="items-head">OFERTA '+(i+1)+'</div><div class="grid2">'
+      +'<div class="f"><label>Loja</label><input data-i="'+i+'" data-f="loja" value="'+esc(p.loja)+'"></div>'
+      +'<div class="f"><label>Categoria</label><select data-i="'+i+'" data-f="cat">'+Object.keys(PCATS).map(k=>'<option value="'+k+'"'+(p.cat===k?' selected':'')+'>'+PCATS[k]+'</option>').join('')+'</select></div>'
+      +'<div class="f fdesc"><label>Título da promoção</label><input data-i="'+i+'" data-f="t" value="'+esc(p.t)+'"></div>'
+      +'</div><div class="grid2">'
+      +'<div class="f"><label>De R$ (vazio = sem preço)</label><input data-i="'+i+'" data-f="de" inputmode="decimal" value="'+(p.de||'')+'"></div>'
+      +'<div class="f"><label>Por R$</label><input data-i="'+i+'" data-f="por" inputmode="decimal" value="'+(p.por||'')+'"></div>'
+      +'<div class="f"><label>Válida até</label><input data-i="'+i+'" data-f="ate" value="'+esc(p.ate)+'"></div>'
+      +'<div class="f"><label>Destaque</label><select data-i="'+i+'" data-f="tag">'
+      +'<option value="semana"'+(p.tag==='semana'?' selected':'')+'>Normal</option>'
+      +'<option value="hoje"'+(p.tag==='hoje'?' selected':'')+'>⚡ Só hoje</option>'
+      +'<option value="Última chance"'+(p.tag==='Última chance'?' selected':'')+'>⏳ Última chance</option>'
+      +'</select></div>'
+      +'<div class="f fdesc"><label>Detalhes</label><input data-i="'+i+'" data-f="d" value="'+esc(p.d)+'"></div>'
+      +'</div><button class="btn btn-ghost" data-del="'+i+'" style="width:auto;color:#b3261e;margin-top:10px">🗑 Remover esta oferta</button>';
+    box.appendChild(d);
+  });
+  box.querySelectorAll('[data-f]').forEach(el=>{
+    const upd=()=>{const i=+el.dataset.i,f=el.dataset.f;cfg.promos[i][f]=(f==='de'||f==='por')?(Number(el.value)||0):el.value;markDirty();};
+    el.addEventListener('input',upd);el.addEventListener('change',upd);
+  });
+  box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    const i=+b.dataset.del;
+    if(!confirm('Remover a oferta de "'+cfg.promos[i].loja+'"?'))return;
+    cfg.promos.splice(i,1);markDirty();render();
+  }));
+}
+document.querySelectorAll('[data-f="#"]').forEach(()=>{});
+$('pmWa').addEventListener('input',e=>{cfg.wa=e.target.value.replace(/\D/g,'');markDirty();});
+$('pmIg').addEventListener('input',e=>{cfg.ig=e.target.value.trim();markDirty();});
+$('pmAdd').addEventListener('click',()=>{
+  cfg.promos.push({loja:'Nova loja',cat:'merc',t:'Título da promoção',de:0,por:0,ate:'Até 30/12',d:'',tag:'semana',f:''});
+  markDirty();render();
+});
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  $('pan-'+t.dataset.t).classList.add('active');
+}));
+$('btnSave').addEventListener('click',save);
+
+/* ---- publicar ---- */
+$('btnPublicar').addEventListener('click',async()=>{
+  try{
+    const res=await fetch('index.html');
+    if(!res.ok)throw new Error('não consegui baixar index.html (abra a administração pelo link do site)');
+    let txt=await res.text();
+    txt=txt.replace(/let WA='\d+'/,()=>"let WA='"+(cfg.wa||'5591981604336')+"'");
+    txt=txt.replace(/let IG='[^']*'/,()=>"let IG='"+(cfg.ig||'https://www.instagram.com/oficinadodesign.oficial/')+"'");
+    const mine=cfg.promos.map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''}));
+    txt=txt.replace(/let PROMOS=\[.*?\];\n/ms,()=>"let PROMOS="+JSON.stringify(mine)+";\n");
+    const blob=new Blob([txt],{type:'text/html'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='promos-publicar.html';a.click();URL.revokeObjectURL(a.href);
+    toast('Arquivo gerado! Envie ele no chat para eu publicar.');
+  }catch(e){alert('Não deu: '+e.message);}
+});
+
+/* ---- backup ---- */
+$('btnExport').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(cfg,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='promos-backup.json';a.click();URL.revokeObjectURL(a.href);
+  toast('Backup baixado!');
+});
+$('fileImport').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{
+    const c=JSON.parse(rd.result);
+    if(!c||!Array.isArray(c.promos))throw 0;
+    cfg=c;save();render();toast('Importado!');
+  }catch(err){alert('Arquivo inválido.');}};
+  rd.readAsText(f);
+});
+$('btnReset').addEventListener('click',async()=>{
+  if(!confirm('Restaurar as 64 ofertas originais? Suas edições serão perdidas.'))return;
+  localStorage.removeItem(CFG_KEY);cfg=null;await bootAdmin();toast('Padrão restaurado.');
+});
+
+/* ---- senha ---- */
+$('swBtn').addEventListener('click',async()=>{
+  const o=$('swOld').value,n=$('swNew').value,n2=$('swNew2').value;
+  const stored=localStorage.getItem(HASH_KEY);
+  if(!stored||await sha256(o)!==stored){alert('Senha atual incorreta.');return;}
+  if(n.length<4){alert('A nova senha precisa de pelo menos 4 caracteres.');return;}
+  if(n!==n2){alert('As novas senhas não conferem.');return;}
+  localStorage.setItem(HASH_KEY,await sha256(n));
+  $('swOld').value='';$('swNew').value='';$('swNew2').value='';
+  toast('Senha alterada!');
+});
+})();
+</script>
+</body>
+</html>
