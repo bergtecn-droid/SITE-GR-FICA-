@@ -46,6 +46,10 @@ input,select,textarea{font-family:inherit}
 .savebar .in{max-width:940px;margin:0 auto;width:100%;display:flex;gap:12px;align-items:center}
 .toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#221610;color:#fff;padding:11px 20px;border-radius:999px;font-size:.85rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
 .toast.on{opacity:1}
+.mkrow{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.mkprev{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#faf5ec}
+.mkprev.wide{width:210px;height:76px}
+.hint{font-size:.72rem;color:var(--muted);margin-top:6px}
 @media(max-width:560px){.fdesc{grid-column:1/-1}}
 </style>
 </head>
@@ -72,10 +76,43 @@ input,select,textarea{font-family:inherit}
   </div>
 
   <div class="tabs">
-    <button class="tab active" data-t="ofertas">🏷️ Ofertas</button>
+    <button class="tab active" data-t="marca">🎨 Marca do portal</button>
+    <button class="tab" data-t="ofertas">🏷️ Ofertas</button>
     <button class="tab" data-t="contato">💬 Contato do portal</button>
     <button class="tab" data-t="backup">📦 Backup</button>
     <button class="tab" data-t="senha">🔑 Senha</button>
+  </div>
+
+  <div class="panel active" id="pan-marca">
+    <h2 class="sec">Marca do portal</h2>
+    <p class="subsec">Aqui o cliente coloca a cara dele no portal: o <b>nome</b>, a <b>logomarca</b> (aparece no topo, ao lado do nome) e a <b>foto de capa</b> (fundo da área grande "As melhores promoções").</p>
+    <div class="bcard">
+      <div class="f"><label>Nome do portal (aparece no topo e no rodapé)</label><input id="mkNome" placeholder="PROMO AQUI"></div>
+    </div>
+    <div class="bcard">
+      <div class="items-head">LOGOMARCA — aparece no topo, ao lado do nome</div>
+      <div class="mkrow">
+        <img id="mkLogoPrev" class="mkprev" alt="Logomarca do portal" style="display:none">
+        <div>
+          <button class="btn btn-ghost" id="mkLogoBtn" style="width:auto">🖼️ Enviar logomarca</button>
+          <button class="btn btn-ghost" id="mkLogoDel" style="width:auto;color:#b3261e">✖ Remover</button>
+          <p class="hint">PNG ou JPG, de preferência quadrada. Nós ajustamos o tamanho automaticamente.</p>
+        </div>
+      </div>
+      <input type="file" id="mkLogoFile" accept="image/*" style="display:none">
+    </div>
+    <div class="bcard">
+      <div class="items-head">FOTO DE CAPA — fundo da área grande no topo do portal</div>
+      <div class="mkrow">
+        <img id="mkCapaPrev" class="mkprev wide" alt="Foto de capa do portal" style="display:none">
+        <div>
+          <button class="btn btn-ghost" id="mkCapaBtn" style="width:auto">🖼️ Enviar foto de capa</button>
+          <button class="btn btn-ghost" id="mkCapaDel" style="width:auto;color:#b3261e">✖ Remover</button>
+          <p class="hint">Foto horizontal (paisagem). O portal escurece um pouco em cima para o texto continuar legível.</p>
+        </div>
+      </div>
+      <input type="file" id="mkCapaFile" accept="image/*" style="display:none">
+    </div>
   </div>
 
   <div class="panel active" id="pan-ofertas">
@@ -205,18 +242,19 @@ async function bootAdmin(){
         const txt=await res.text();
         const m=txt.match(/let WA='(\d+)'/),m2=txt.match(/let IG='([^']+)'/),m3=txt.match(/let PROMOS=(\[.*?\]);/ms);
         if(m3){
-          cfg={wa:m?m[1]:'',ig:m2?m2[1]:'',promos:JSON.parse(m3[1]).map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''}))};
+          cfg={wa:m?m[1]:'',ig:m2?m2[1]:'',promos:JSON.parse(m3[1]).map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''})),nome:'',logo:'',capa:''};
           save();
         }
       }
     }catch(e){}
-    if(!cfg)cfg={wa:'',ig:'',promos:[]};
+    if(!cfg)cfg={wa:'',ig:'',promos:[],nome:'',logo:'',capa:''};
   }
   render();
 }
 function render(){
   $('pmWa').value=cfg.wa||'';
   $('pmIg').value=cfg.ig||'';
+  renderMarca();
   const box=$('promBox');box.innerHTML='';
   cfg.promos.forEach((p,i)=>{
     const d=document.createElement('div');d.className='bcard';
@@ -272,6 +310,7 @@ $('btnPublicar').addEventListener('click',async()=>{
     txt=txt.replace(/let IG='[^']*'/,()=>"let IG='"+(cfg.ig||'https://www.instagram.com/oficinadodesign.oficial/')+"'");
     const mine=cfg.promos.map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''}));
     txt=txt.replace(/let PROMOS=\[.*?\];\n/ms,()=>"let PROMOS="+JSON.stringify(mine)+";\n");
+    txt=txt.replace(/let BRAND=\{.*?\};\n/ms,()=>"let BRAND="+JSON.stringify({nome:cfg.nome||'PROMO AQUI',logo:cfg.logo||'',capa:cfg.capa||''})+";\n");
     const blob=new Blob([txt],{type:'text/html'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='promos-publicar.html';a.click();URL.revokeObjectURL(a.href);
     toast('Arquivo gerado! Envie ele no chat para eu publicar.');
@@ -310,6 +349,36 @@ $('swBtn').addEventListener('click',async()=>{
   $('swOld').value='';$('swNew').value='';$('swNew2').value='';
   toast('Senha alterada!');
 });
+
+/* ---- marca do portal ---- */
+function resizeImg(file,maxw,maxh,cb){
+  if(file.size>10*1024*1024){alert('Imagem muito grande (máx. 10 MB).');return;}
+  const rd=new FileReader();
+  rd.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.width,h=img.height;const r=Math.min(maxw/w,maxh/h,1);w=Math.round(w*r);h=Math.round(h*r);
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      cb(cv.toDataURL('image/jpeg',0.85));
+    };
+    img.src=e.target.result;
+  };
+  rd.readAsDataURL(file);
+}
+function renderMarca(){
+  $('mkNome').value=cfg.nome||'';
+  const lp=$('mkLogoPrev'),cp=$('mkCapaPrev');
+  if(cfg.logo){lp.src=cfg.logo;lp.style.display='';}else{lp.style.display='none';}
+  if(cfg.capa){cp.src=cfg.capa;cp.style.display='';}else{cp.style.display='none';}
+}
+$('mkNome').addEventListener('input',e=>{cfg.nome=e.target.value;markDirty();});
+$('mkLogoBtn').addEventListener('click',()=>$('mkLogoFile').click());
+$('mkLogoFile').addEventListener('change',e=>{if(e.target.files[0])resizeImg(e.target.files[0],400,400,u=>{cfg.logo=u;markDirty();renderMarca();toast('Logomarca carregada!');});});
+$('mkLogoDel').addEventListener('click',()=>{cfg.logo='';markDirty();renderMarca();});
+$('mkCapaBtn').addEventListener('click',()=>$('mkCapaFile').click());
+$('mkCapaFile').addEventListener('change',e=>{if(e.target.files[0])resizeImg(e.target.files[0],1600,900,u=>{cfg.capa=u;markDirty();renderMarca();toast('Capa carregada!');});});
+$('mkCapaDel').addEventListener('click',()=>{cfg.capa='';markDirty();renderMarca();});
 })();
 </script>
 </body>
