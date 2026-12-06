@@ -71,7 +71,7 @@ input,select,textarea{font-family:inherit}
 <div class="shell" id="adminView" style="display:none">
   <div class="admin-top">
     <div class="lg">🏷️</div>
-    <div><b>Administração — PROMO AQUI</b><br><span class="st" id="saveStatus">—</span></div>
+    <div><b id="adTitle">Administração</b><br><span class="st" id="saveStatus">—</span></div>
     <button class="sair" id="btnLogout">Sair</button>
   </div>
 
@@ -87,7 +87,7 @@ input,select,textarea{font-family:inherit}
     <h2 class="sec">Marca do portal</h2>
     <p class="subsec">Aqui o cliente coloca a cara dele no portal: o <b>nome</b>, a <b>logomarca</b>, a <b>foto de capa</b> (fundo da área grande do topo) e <b>todos os textos</b> — frases do topo, caixa de anúncio e rodapé. Campo vazio = volta ao padrão ou esconde.</p>
     <div class="bcard">
-      <div class="grid2"><div class="f"><label>Nome do portal (aparece no topo, rodapé e mensagens)</label><input id="mkNome" placeholder="PROMO AQUI"></div><div class="f"><label>Cidade/região (o texto pequeno ao lado do nome)</label><input id="mkRegiao" placeholder="Bragança e região"></div></div>
+      <div class="grid2"><div class="f"><label>Nome do portal (vazio = usa só a logomarca, sem texto)</label><input id="mkNome" placeholder="PROMO AQUI"></div><div class="f"><label>Cidade/região (o texto pequeno ao lado do nome)</label><input id="mkRegiao" placeholder="Bragança e região"></div></div>
     </div>
     <div class="bcard">
       <div class="items-head">TEXTOS DO TOPO E DA CAIXA DE ANÚNCIO</div>
@@ -235,6 +235,7 @@ $('btnLogout').addEventListener('click',()=>{sessionStorage.removeItem(SESSION_K
 /* ---- entrada ---- */
 (async function init(){
   const hash=localStorage.getItem(HASH_KEY);
+  if(hash){try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||'null');if(c&&c.nome)$('lgTitle').textContent='Administração — '+c.nome;}catch(e){}}
   if(!hash){
     $('lgTitle').textContent='Criar sua senha';
     $('lgSub').textContent='Primeiro acesso: escolha uma senha para proteger a administração do portal de promoções.';
@@ -260,7 +261,7 @@ async function bootAdmin(){
       if(res.ok){
         const txt=await res.text();
         const mb=txt.match(/let BRAND=(\{.*?\});\n/ms);
-        if(mb){let B={};try{B=JSON.parse(mb[1]);}catch(e){}['hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl'].forEach(k=>{if(cfg[k]==null)cfg[k]=B[k]||'';});save();}
+        if(mb){let B={};try{B=JSON.parse(mb[1]);}catch(e){}['hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl'].forEach(k=>{if(cfg[k]==null)cfg[k]=B[k]||'';});if(!cfg.nome)cfg.nome=B.nome||'';if(!cfg.regiao)cfg.regiao=B.regiao||'';save();}
       }
     }catch(e){}
   }
@@ -360,10 +361,10 @@ $('btnPublicar').addEventListener('click',async()=>{
     txt=txt.replace(/let IG='[^']*'/,()=>"let IG='"+(cfg.ig||'https://www.instagram.com/oficinadodesign.oficial/')+"'");
     const mine=cfg.promos.map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''}));
     txt=txt.replace(/let PROMOS=\[.*?\];\n/ms,()=>"let PROMOS="+JSON.stringify(mine)+";\n");
-    txt=txt.replace(/let BRAND=\{.*?\};\n/ms,()=>"let BRAND="+JSON.stringify({nome:cfg.nome||'PROMO AQUI',regiao:cfg.regiao||'Bragança e região',logo:cfg.logo||'',capa:cfg.capa||'',hero1:cfg.hero1||'',hero2:cfg.hero2||'',anTitulo:cfg.anTitulo||'',anTxt:cfg.anTxt||'',rod:cfg.rod||'',rodTel:cfg.rodTel||'',rodIg:cfg.rodIg||'',rodLinkTxt:cfg.rodLinkTxt||'',rodLinkUrl:cfg.rodLinkUrl||''})+";\n");
-    const N=cfg.nome||'PROMO AQUI',R=cfg.regiao||'Bragança e região',T=N+' — Promoções e ofertas de lojas em '+R;
+    txt=txt.replace(/let BRAND=\{.*?\};\n/ms,()=>"let BRAND="+JSON.stringify({nome:cfg.nome||'',regiao:cfg.regiao||'',logo:cfg.logo||'',capa:cfg.capa||'',hero1:cfg.hero1||'',hero2:cfg.hero2||'',anTitulo:cfg.anTitulo||'',anTxt:cfg.anTxt||'',rod:cfg.rod||'',rodTel:cfg.rodTel||'',rodIg:cfg.rodIg||'',rodLinkTxt:cfg.rodLinkTxt||'',rodLinkUrl:cfg.rodLinkUrl||''})+";\n");
+    const N=cfg.nome||'',R=cfg.regiao||'Bragança e região',T=(N?N+' — ':'')+'Promoções e ofertas de lojas em '+R;
     txt=txt.replace(/<title>.*?<\/title>/s,()=>"<title>"+T+"</title>");
-    txt=txt.replace(/property="og:title" content="[^"]*"/,()=>'property="og:title" content="'+N+' — Ofertas do dia em '+R+'"');
+    txt=txt.replace(/property="og:title" content="[^"]*"/,()=>'property="og:title" content="'+(N?N+' — ':'')+'Ofertas do dia em '+R+'"');
     txt=txt.replace(/property="og:description" content="[^"]*"/,()=>'property="og:description" content="'+cfg.promos.length+' lojas participantes, ofertas atualizadas todo dia em '+R+'. Veja a promoção, clique no WhatsApp e aproveite!"');
     const blob=new Blob([txt],{type:'text/html'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='promos-publicar.html';a.click();URL.revokeObjectURL(a.href);
@@ -421,6 +422,8 @@ function resizeImg(file,maxw,maxh,cb){
   rd.readAsDataURL(file);
 }
 function renderMarca(){
+  const at='Administração'+(cfg.nome?' — '+cfg.nome:'');
+  const ad=$('adTitle');if(ad)ad.textContent=at;
   $('mkNome').value=cfg.nome||'';
   $('mkRegiao').value=cfg.regiao||'';
   ['hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl'].forEach(k=>{const el=$('mk'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.value=cfg[k]||'';});

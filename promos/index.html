@@ -208,7 +208,7 @@ footer a{color:#ffb27a;font-weight:700;text-decoration:none}
 </div>
 
 <footer>
-  <b style="color:#ffb27a" id="footBrand">PROMO AQUI</b> · Promoções de <span id="footRegiao">Bragança e região</span><br>
+  <span id="footLinha1"></span>
   <span id="footExtra"></span>
   <a href="admin.html" style="display:inline-block;margin-top:10px;background:#2b1608;color:#ffb27a;padding:9px 18px;border-radius:999px;font-weight:800;font-size:.8rem;text-decoration:none">🔐 Administração do portal</a>
 </footer>
@@ -221,7 +221,7 @@ let PROMOS=[{"id": 1, "loja": "Supermercado Bom Preço", "cat": "merc", "t": "Ce
 let BRAND={nome:'PROMO AQUI',regiao:'Bragança e região',logo:'',capa:'',hero1:'As *melhores promoções* das lojas da nossa região, num lugar só',hero2:'Ofertas de mercado, farmácia, restaurante, moda e muito mais. Viu a promoção? *Clicou no WhatsApp, aproveitou.*',anTitulo:'📣 Tem uma loja? Anuncie sua promoção aqui!',anTxt:'Seu anúncio aparece pra toda a região, com botão direto pro seu WhatsApp e link do seu Instagram. A promoção que você cadastrar entra no ar e ainda pode ser destacada na página.',rod:'Um produto Oficina do Design · Sites, cardápios digitais e portais',rodTel:'(91) 98160-4336',rodIg:'@oficinadodesign.oficial',rodLinkTxt:'Conheça o Cardápio Digital',rodLinkUrl:'../cardapio-demo.html'};
 const fmt=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const off=p=>(p.de&&p.por&&p.de>p.por)?Math.round((1-p.por/p.de)*100):0;
-const waLoja=p=>'https://wa.me/'+WA+'?text='+encodeURIComponent('Olá! Vi a promoção *'+p.t+'* da loja *'+p.loja+'* no portal '+BRAND.nome+' e quero aproveitar!');
+const waLoja=p=>'https://wa.me/'+WA+'?text='+encodeURIComponent('Olá! Vi a promoção *'+p.t+'* da loja *'+p.loja+'*'+(BRAND.nome?' no portal '+BRAND.nome:'')+' e quero aproveitar!');
 let fcat='all',fq='';
 /* configuração do painel (localStorage sd-promos) */
 try{
@@ -232,8 +232,8 @@ try{
     if(Array.isArray(PCFG.promos)&&PCFG.promos.length){
       PROMOS=PCFG.promos.map((p,i)=>({id:i+1,loja:p.loja||'Loja',cat:CATS[p.cat]?p.cat:'merc',t:p.t||'Promoção',de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate||'—',d:p.d||'',tag:p.tag||'semana',f:p.f||''}));
     }
-    if(PCFG.nome)BRAND.nome=PCFG.nome;
-    if(PCFG.regiao)BRAND.regiao=PCFG.regiao;
+    if(PCFG.nome!=null)BRAND.nome=PCFG.nome;
+    if(PCFG.regiao!=null)BRAND.regiao=PCFG.regiao;
     if(PCFG.logo)BRAND.logo=PCFG.logo;
     if(PCFG.capa)BRAND.capa=PCFG.capa;
     if(PCFG.hero1!=null)BRAND.hero1=PCFG.hero1;
@@ -248,6 +248,13 @@ try{
   }
 }catch(e){}
 function hl(t,tag){const E=tag||'em';return String(t||'').split(/\*(.+?)\*/).map((s,i)=>{const v=String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');return i%2?'<'+E+'>'+v+'</'+E+'>':v;}).join('');}
+function setFootLinha1(){
+  const fl=document.getElementById('footLinha1');if(!fl)return;
+  while(fl.firstChild)fl.removeChild(fl.firstChild);
+  if(BRAND.nome){const b=document.createElement('b');b.style.color='#ffb27a';b.textContent=BRAND.nome;fl.appendChild(b);fl.appendChild(document.createTextNode(' \u00b7 '));}
+  if(BRAND.regiao)fl.appendChild(document.createTextNode('Promo\u00e7\u00f5es de '+BRAND.regiao));
+  fl.appendChild(document.createElement('br'));
+}
 function setFootExtra(){
   const fx=document.getElementById('footExtra');if(!fx)return;
   while(fx.firstChild)fx.removeChild(fx.firstChild);
@@ -262,13 +269,11 @@ function setFootExtra(){
   fx.appendChild(document.createElement('br'));
 }
 function applyBrand(){
-  const n=document.getElementById('brandName'),e=document.getElementById('brandEmoji'),f=document.getElementById('footBrand'),hero=document.querySelector('.hero');
-  if(n&&BRAND.nome)n.textContent=BRAND.nome;
-  if(f&&BRAND.nome)f.textContent=BRAND.nome;
-  const r=document.getElementById('brandRegiao'),fr=document.getElementById('footRegiao');
-  if(r&&BRAND.regiao)r.textContent=BRAND.regiao;
-  if(fr&&BRAND.regiao)fr.textContent=BRAND.regiao;
-  document.title=BRAND.nome+' — Promoções e ofertas de lojas'+(BRAND.regiao?' em '+BRAND.regiao:'');
+  const n=document.getElementById('brandName'),e=document.getElementById('brandEmoji'),hero=document.querySelector('.hero');
+  if(n){if(BRAND.nome){n.textContent=BRAND.nome;n.style.display='';}else{n.textContent='';n.style.display='none';}}
+  const r=document.getElementById('brandRegiao');
+  if(r){if(BRAND.regiao){r.textContent=BRAND.regiao;r.style.display='';}else{r.textContent='';r.style.display='none';}}
+  document.title=(BRAND.nome?BRAND.nome+' — ':'')+'Promoções e ofertas de lojas'+(BRAND.regiao?' em '+BRAND.regiao:'');
   if(e&&BRAND.logo)e.innerHTML='<img src="'+BRAND.logo+'" alt="Logomarca">';
   if(hero&&BRAND.capa){hero.style.backgroundImage='linear-gradient(160deg,rgba(30,14,4,.84),rgba(58,24,6,.88)),url("'+BRAND.capa+'")';hero.style.backgroundSize='cover';hero.style.backgroundPosition='center';}
   const h1=hero?hero.querySelector('h1'):null,hp=hero?hero.querySelector('p'):null;
@@ -280,11 +285,12 @@ function applyBrand(){
   const nw=document.getElementById('navWa'),fw=document.getElementById('fabWa'),aw=document.getElementById('anWaBtn');
   if(nw)nw.href='https://wa.me/'+WA;
   if(fw)fw.href='https://wa.me/'+WA;
-  if(aw)aw.href='https://wa.me/'+WA+'?text='+encodeURIComponent('Quero anunciar a promoção da minha loja no portal '+BRAND.nome+'!');
+  if(aw)aw.href='https://wa.me/'+WA+'?text='+encodeURIComponent('Quero anunciar a promoção da minha loja'+(BRAND.nome?' no portal '+BRAND.nome:'')+'!');
   const lt=document.getElementById('lojasTtl');
   if(lt)lt.textContent='🏆 '+PROMOS.length+' lojas patrocinadoras';
   const md=document.querySelector('meta[name="description"]');
   if(md)md.setAttribute('content','As melhores promoções de lojas'+(BRAND.regiao?' de '+BRAND.regiao:'')+': mercado, farmácia, restaurante, moda, construção e mais. Clique e aproveite pelo WhatsApp.');
+  setFootLinha1();
   setFootExtra();
 }
 function mgrid(){
@@ -326,7 +332,7 @@ document.getElementById('ov').addEventListener('click',e=>{if(e.target.id==='ov'
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 function shareP(id){
   const p=PROMOS.find(x=>x.id===id);
-  const txt='🔥 Promoção na '+p.loja+': '+p.t+' — confira no '+BRAND.nome+'!';
+  const txt='🔥 Promoção na '+p.loja+': '+p.t+' — confira'+(BRAND.nome?' no '+BRAND.nome:'')+'!';
   if(navigator.share){navigator.share({title:BRAND.nome,text:txt}).catch(()=>{});}
   else if(navigator.clipboard){navigator.clipboard.writeText(txt+location.href).then(()=>alert('Link copiado! Cole no WhatsApp ou Instagram.'));}
   else alert(txt);
@@ -357,7 +363,7 @@ document.getElementById('cSend').addEventListener('click',()=>{
   const v=id=>document.getElementById(id).value.trim();
   const loja=v('cLoja'),cat=v('cCat'),wa=v('cWa'),ig=v('cIg'),tit=v('cTit'),de=v('cDe'),por=v('cPor'),ate=v('cAte'),desc=v('cDesc');
   if(!loja||!wa||!tit){alert('Preencha pelo menos: nome da loja, WhatsApp e título da promoção.');return;}
-  const msg='📢 *CADASTRO DE PROMOÇÃO — '+BRAND.nome+'*\n\n'
+  const msg='📢 *CADASTRO DE PROMOÇÃO'+(BRAND.nome?' — '+BRAND.nome:'')+'*\n\n'
     +'*Loja:* '+loja+'\n'
     +'*Categoria:* '+CATS[cat][1]+'\n'
     +'*WhatsApp:* '+wa+'\n'
@@ -367,7 +373,7 @@ document.getElementById('cSend').addEventListener('click',()=>{
     +(por?'*Por:* R$ '+por+'\n':'')
     +(ate?'*Válida até:* '+ate+'\n':'')
     +(desc?'\n*Detalhes:* '+desc+'\n':'')
-    +'\n_Cadastro feito pelo portal '+BRAND.nome+'_';
+    +(BRAND.nome?'\n_Cadastro feito pelo portal '+BRAND.nome+'_':'');
   window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank');
 });
 function mcounts(){
