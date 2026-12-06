@@ -97,6 +97,7 @@ p.subsec{color:var(--muted);font-size:.92rem;margin-bottom:18px;line-height:1.5}
     <button class="tab" data-t="valores">💰 Valores do site</button>
     <button class="tab" data-t="contato">💬 Contato</button>
     <button class="tab" data-t="cupons">🎟️ Cupons</button>
+    <button class="tab" data-t="promos">🏷️ Promoções</button>
     <button class="tab" data-t="backup">📦 Backup</button>
     <button class="tab" data-t="senha">🔑 Senha</button>
   </div>
@@ -162,6 +163,24 @@ p.subsec{color:var(--muted);font-size:.92rem;margin-bottom:18px;line-height:1.5}
     <div class="bcard">
       <div id="cupBox"></div>
       <button class="btn btn-ghost" id="cupAdd">+ Novo cupom</button>
+    </div>
+  </div>
+
+  <div class="panel" id="pan-promos">
+    <h2 class="sec">Portal de Promoções (PROMO AQUI)</h2>
+    <p class="subsec">Edite o WhatsApp e o Instagram do portal, e as ofertas: adicione, mude preços e textos ou remova. As mudanças aparecem no portal no SEU navegador.</p>
+    <div class="bcard">
+      <div class="grid2">
+        <div class="f"><label>WhatsApp do portal (só números, com DDI/DDD)</label><input id="pmWa" inputmode="tel" placeholder="5591981604336"></div>
+        <div class="f"><label>Instagram do portal</label><input id="pmIg" placeholder="https://www.instagram.com/..."></div>
+      </div>
+    </div>
+    <div id="promBox"></div>
+    <button class="btn btn-ghost" id="pmAdd" style="width:auto">➕ Adicionar promoção</button>
+    <div class="bcard">
+      <p class="subsec"><b>📢 Publicar:</b> o que você salvar aparece no portal no SEU navegador (teste/ensaio). Para o cliente ver de verdade, gere o arquivo e me envie no chat — eu publico.</p>
+      <button class="btn btn-acc" id="btnPublicarPromos" style="width:auto">📤 Gerar portal com as promoções novas</button>
+      <span id="pmStatus" class="st">—</span>
     </div>
   </div>
 
@@ -543,6 +562,87 @@ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.return
     document.getElementById('saveBar').style.display='flex';
     bootAdmin();
   }
+})();
+</script>
+
+<script>
+(function(){
+const PM_KEY='sd-promos';
+const PCATS={merc:'🛒 Mercado & Açougue',farm:'💊 Farmácia & Saúde',rest:'🍔 Restaurantes & Lanches',moda:'👗 Moda & Calçados',casa:'🏗️ Casa & Construção',pet:'🐾 Pet & Agro',beleza:'💇 Beleza & Bem-estar',tec:'📱 Tecnologia',serv:'⛽ Postos & Serviços',doce:'🍰 Doces & Cafeteria'};
+let pm={wa:'',ig:'',promos:[]};
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function status(t){$('pmStatus').textContent=t;}
+function savePm(){localStorage.setItem(PM_KEY,JSON.stringify(pm));status('✓ salvo');}
+let tm=null;function deb(){clearTimeout(tm);tm=setTimeout(savePm,700);}
+function loadPm(){try{const c=JSON.parse(localStorage.getItem(PM_KEY)||'null');if(c&&Array.isArray(c.promos)){pm=c;return true;}}catch(e){}return false;}
+async function loadDoPortal(){
+  try{
+    const res=await fetch('promos/index.html');
+    if(!res.ok)throw 0;
+    const txt=await res.text();
+    const m=txt.match(/let WA='(\d+)'/);const m2=txt.match(/let IG='([^']+)'/);
+    const m3=txt.match(/let PROMOS=(\[.*?\]);/ms);
+    if(!m3)throw 0;
+    pm={wa:m?m[1]:'',ig:m2?m2[1]:'',promos:JSON.parse(m3[1]).map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''}))};
+    savePm();render();
+    status('✓ carregadas do portal ('+pm.promos.length+' ofertas)');
+  }catch(e){status('⚠ abra o painel pelo link do site para carregar as ofertas');}
+}
+function render(){
+  $('pmWa').value=pm.wa||'';$('pmIg').value=pm.ig||'';
+  const box=$('promBox');box.innerHTML='';
+  pm.promos.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='bcard';
+    d.innerHTML='<div class="grid2">'
+      +'<div class="f"><label>Loja '+(i+1)+'</label><input data-i="'+i+'" data-f="loja" value="'+esc(p.loja)+'"></div>'
+      +'<div class="f"><label>Categoria</label><select data-i="'+i+'" data-f="cat">'+Object.keys(PCATS).map(k=>'<option value="'+k+'"'+(p.cat===k?' selected':'')+'>'+PCATS[k]+'</option>').join('')+'</select></div>'
+      +'<div class="f fdesc"><label>Título da promoção</label><input data-i="'+i+'" data-f="t" value="'+esc(p.t)+'"></div>'
+      +'</div><div class="grid2">'
+      +'<div class="f"><label>De R$ (vazio = sem preço)</label><input data-i="'+i+'" data-f="de" inputmode="decimal" value="'+(p.de||'')+'"></div>'
+      +'<div class="f"><label>Por R$</label><input data-i="'+i+'" data-f="por" inputmode="decimal" value="'+(p.por||'')+'"></div>'
+      +'<div class="f"><label>Válida até</label><input data-i="'+i+'" data-f="ate" value="'+esc(p.ate)+'"></div>'
+      +'<div class="f"><label>Destaque</label><select data-i="'+i+'" data-f="tag">'
+      +'<option value="semana"'+(p.tag==='semana'?' selected':'')+'>Normal</option>'
+      +'<option value="hoje"'+(p.tag==='hoje'?' selected':'')+'>⚡ Só hoje</option>'
+      +'<option value="Última chance"'+(p.tag==='Última chance'?' selected':'')+'>⏳ Última chance</option>'
+      +'</select></div>'
+      +'<div class="f fdesc"><label>Detalhes</label><input data-i="'+i+'" data-f="d" value="'+esc(p.d)+'"></div>'
+      +'</div><button class="btn btn-ghost" data-del="'+i+'" style="width:auto;color:#b3261e">🗑 Remover esta promoção</button>';
+    box.appendChild(d);
+  });
+  box.querySelectorAll('[data-f]').forEach(el=>{
+    const upd=()=>{const i=+el.dataset.i,f=el.dataset.f;pm.promos[i][f]=(f==='de'||f==='por')?(Number(el.value)||0):el.value;deb();};
+    el.addEventListener('input',upd);el.addEventListener('change',upd);
+  });
+  box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    const i=+b.dataset.del;
+    if(!confirm('Remover a promoção de "'+pm.promos[i].loja+'"?'))return;
+    pm.promos.splice(i,1);deb();render();
+  }));
+}
+$('pmWa').addEventListener('input',e=>{pm.wa=e.target.value.replace(/\D/g,'');deb();});
+$('pmIg').addEventListener('input',e=>{pm.ig=e.target.value.trim();deb();});
+$('pmAdd').addEventListener('click',()=>{
+  pm.promos.push({loja:'Nova loja',cat:'merc',t:'Título da promoção',de:0,por:0,ate:'Até 30/12',d:'',tag:'semana',f:''});
+  deb();render();
+});
+$('btnPublicarPromos').addEventListener('click',async()=>{
+  try{
+    const res=await fetch('promos/index.html');
+    if(!res.ok)throw new Error('não consegui baixar promos/index.html (abra o painel pelo link do site)');
+    let txt=await res.text();
+    txt=txt.replace(/let WA='\d+'/,()=>"let WA='"+(pm.wa||'5591981604336')+"'");
+    txt=txt.replace(/let IG='[^']*'/,()=>"let IG='"+(pm.ig||'https://www.instagram.com/oficinadodesign.oficial/')+"'");
+    const mine=pm.promos.map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||''}));
+    txt=txt.replace(/let PROMOS=\[.*?\];\n/ms,()=>"let PROMOS="+JSON.stringify(mine)+";\n");
+    const blob=new Blob([txt],{type:'text/html'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='promos-publicar.html';a.click();URL.revokeObjectURL(a.href);
+    status('✓ arquivo gerado — me envie no chat para eu publicar');
+    alert('Arquivo promos-publicar.html baixado! Envie ele aqui no chat que eu publico pra todo mundo ver.');
+  }catch(e){alert('Não deu: '+e.message);}
+});
+if(!loadPm())loadDoPortal();else render();
 })();
 </script>
 </body>
