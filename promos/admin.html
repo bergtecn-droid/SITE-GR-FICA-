@@ -241,7 +241,7 @@ $('btnLogout').addEventListener('click',()=>{sessionStorage.removeItem(SESSION_K
     $('pw2').style.display='';
     $('lgBtn').textContent='Criar senha e entrar';
   }
-  if(sessionStorage.getItem(SESSION_KEY)==='1')enter();
+  if(sessionStorage.getItem(SESSION_KEY)==='1')setTimeout(enter,0);
 })();
 
 /* ---- painel ---- */
@@ -278,7 +278,7 @@ async function bootAdmin(){
         }
       }
     }catch(e){}
-    if(!cfg)cfg={wa:'',ig:'',promos:[],nome:'',regiao:'',logo:'',capa:''};
+    if(!cfg)cfg={wa:'',ig:'',promos:[],nome:'',regiao:'',logo:'',capa:'',hero1:'',hero2:'',anTitulo:'',anTxt:'',rod:'',rodTel:'',rodIg:'',rodLinkTxt:'',rodLinkUrl:''};
   }
   render();
 }
@@ -303,8 +303,16 @@ function render(){
       +'<option value="Última chance"'+(p.tag==='Última chance'?' selected':'')+'>⏳ Última chance</option>'
       +'</select></div>'
       +'<div class="f fdesc"><label>Detalhes</label><input data-i="'+i+'" data-f="d" value="'+esc(p.d)+'"></div>'
-      +'</div><button class="btn btn-ghost" data-del="'+i+'" style="width:auto;color:#b3261e;margin-top:10px">🗑 Remover esta oferta</button>';
+      +'</div>'
+      +'<div class="mkrow"><img class="mkprev" data-ph="'+i+'" alt="Foto da oferta" style="display:none"><div>'
+      +'<button class="btn btn-ghost" data-up="'+i+'" style="width:auto">🖼️ Enviar foto do produto/loja</button> '
+      +'<button class="btn btn-ghost" data-updel="'+i+'" style="width:auto;color:#b3261e">✖ Remover foto</button>'
+      +'<p class="hint">Foto do produto ou da fachada da loja — aparece no cartão e no detalhe da oferta no portal.</p>'
+      +'</div></div><input type="file" accept="image/*" style="display:none" data-upfile="'+i+'">'
+      +'<button class="btn btn-ghost" data-del="'+i+'" style="width:auto;color:#b3261e;margin-top:10px">🗑 Remover esta oferta</button>';
     box.appendChild(d);
+    const ph=d.querySelector('[data-ph="'+i+'"]');
+    if(ph&&cfg.promos[i].f){ph.src=cfg.promos[i].f;ph.style.display='';}
   });
   box.querySelectorAll('[data-f]').forEach(el=>{
     const upd=()=>{const i=+el.dataset.i,f=el.dataset.f;cfg.promos[i][f]=(f==='de'||f==='por')?(Number(el.value)||0):el.value;markDirty();};
@@ -314,6 +322,17 @@ function render(){
     const i=+b.dataset.del;
     if(!confirm('Remover a oferta de "'+cfg.promos[i].loja+'"?'))return;
     cfg.promos.splice(i,1);markDirty();render();
+  }));
+  box.querySelectorAll('[data-up]').forEach(b=>b.addEventListener('click',()=>{
+    const fi=box.querySelector('[data-upfile="'+b.dataset.up+'"]');
+    if(fi)fi.click();
+  }));
+  box.querySelectorAll('[data-updel]').forEach(b=>b.addEventListener('click',()=>{
+    cfg.promos[+b.dataset.updel].f='';markDirty();render();toast('Foto removida.');
+  }));
+  box.querySelectorAll('[data-upfile]').forEach(fi=>fi.addEventListener('change',()=>{
+    const i=+fi.dataset.upfile;
+    if(fi.files[0])resizeImg(fi.files[0],700,700,u=>{cfg.promos[i].f=u;markDirty();render();toast('Foto carregada! Salve e use o Publicar pra ela valer pra todo mundo.');});
   }));
 }
 document.querySelectorAll('[data-f="#"]').forEach(()=>{});
