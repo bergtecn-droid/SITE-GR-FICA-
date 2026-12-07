@@ -293,7 +293,10 @@ function applyBrand(){
   if(md)md.setAttribute('content','As melhores promoções de lojas'+(BRAND.regiao?' de '+BRAND.regiao:'')+': mercado, farmácia, restaurante, moda, construção e mais. Clique e aproveite pelo WhatsApp.');
   let bs=document.getElementById('brandAcento');
   if(!bs){bs=document.createElement('style');bs.id='brandAcento';document.head.appendChild(bs);}
-  bs.textContent=BRAND.acento?'.hero h1 em{color:'+BRAND.acento+'!important}':'';
+  bs.textContent=BRAND.acento?('.hero h1 em{color:'+BRAND.acento+'!important}'
+    +'.tag{background:'+BRAND.acento+'!important}'
+    +'.chip.on{background:'+BRAND.acento+'!important;border-color:'+BRAND.acento+'!important}'
+    +'.bwa{background:'+BRAND.acento+'!important}'):'';
   setFootLinha1();
   setFootExtra();
 }

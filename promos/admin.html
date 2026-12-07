@@ -90,11 +90,12 @@ input,select,textarea{font-family:inherit}
       <div class="grid2"><div class="f"><label>Nome do portal (vazio = usa só a logomarca, sem texto)</label><input id="mkNome" placeholder="PROMO AQUI"></div><div class="f"><label>Cidade/região (o texto pequeno ao lado do nome)</label><input id="mkRegiao" placeholder="Bragança e região"></div></div>
     </div>
     <div class="bcard">
-      <div class="items-head">COR DO DESTAQUE — a palavra colorida no topo (marca-texto)</div>
+      <div class="items-head">COR DO DESTAQUE — marca-texto do topo, selos e botões de WhatsApp</div>
       <div class="grid2">
         <div class="f"><label>Escolher a cor</label><input type="color" id="mkAcento" value="#ffb27a" style="height:46px;width:100%;padding:4px;background:#fff;border:1px solid var(--line);border-radius:10px;cursor:pointer"></div>
         <div class="f"><label>&nbsp;</label><button class="btn btn-ghost" id="mkAcentoPad" style="width:auto">↩️ Voltar à cor padrão (laranja)</button></div>
       </div>
+      <p class="hint">A cor vale pro marca-texto do topo, pros selos ⚡ SÓ HOJE / ⏳ ÚLTIMA CHANCE, pros filtros de categoria e pros botões de WhatsApp das ofertas. Salva sozinho — depois abra o portal e aperte F5 pra ver.</p>
     </div>
     <div class="bcard">
       <div class="items-head">TEXTOS DO TOPO E DA CAIXA DE ANÚNCIO</div>
@@ -208,6 +209,8 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);}
 async function sha256(txt){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');}
 function markDirty(){dirty=true;$('saveStatus').textContent='● alterações não salvas';$('barStatus').textContent='● alterações não salvas';}
+let asTimer=null;
+function autoSave(){clearTimeout(asTimer);asTimer=setTimeout(()=>{if(dirty)save();},800);}
 function save(){localStorage.setItem(CFG_KEY,JSON.stringify(cfg));dirty=false;$('saveStatus').textContent='✓ salvo às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});$('barStatus').textContent='✓ salvo';toast('Salvo! Abra o portal para conferir.');}
 function loadCfg(){try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||'null');if(c&&Array.isArray(c.promos))return c;}catch(e){}return null;}
 
@@ -347,8 +350,8 @@ function render(){
   }));
 }
 document.querySelectorAll('[data-f="#"]').forEach(()=>{});
-$('pmWa').addEventListener('input',e=>{cfg.wa=e.target.value.replace(/\D/g,'');markDirty();});
-$('pmIg').addEventListener('input',e=>{cfg.ig=e.target.value.trim();markDirty();});
+$('pmWa').addEventListener('input',e=>{cfg.wa=e.target.value.replace(/\D/g,'');markDirty();autoSave();});
+$('pmIg').addEventListener('input',e=>{cfg.ig=e.target.value.trim();markDirty();autoSave();});
 $('pmAdd').addEventListener('click',()=>{
   cfg.promos.push({loja:'Nova loja',cat:'merc',t:'Título da promoção',de:0,por:0,ate:'Até 30/12',d:'',tag:'semana',f:''});
   markDirty();render();
@@ -442,11 +445,11 @@ function renderMarca(){
   if(cfg.logo){lp.src=cfg.logo;lp.style.display='';}else{lp.style.display='none';}
   if(cfg.capa){cp.src=cfg.capa;cp.style.display='';}else{cp.style.display='none';}
 }
-$('mkNome').addEventListener('input',e=>{cfg.nome=e.target.value;markDirty();});
-$('mkRegiao').addEventListener('input',e=>{cfg.regiao=e.target.value;markDirty();});
-['hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl'].forEach(k=>{const el=$('mk'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.addEventListener('input',e=>{cfg[k]=e.target.value;markDirty();});});
-const acEl=$('mkAcento');if(acEl)acEl.addEventListener('input',e=>{cfg.acento=e.target.value;markDirty();});
-const acPad=$('mkAcentoPad');if(acPad)acPad.addEventListener('click',()=>{cfg.acento='';markDirty();renderMarca();toast('Cor padrão (laranja) restaurada.');});
+$('mkNome').addEventListener('input',e=>{cfg.nome=e.target.value;markDirty();autoSave();});
+$('mkRegiao').addEventListener('input',e=>{cfg.regiao=e.target.value;markDirty();autoSave();});
+['hero1','hero2','anTitulo','anTxt','rod','rodTel','rodIg','rodLinkTxt','rodLinkUrl'].forEach(k=>{const el=$('mk'+k.charAt(0).toUpperCase()+k.slice(1));if(el)el.addEventListener('input',e=>{cfg[k]=e.target.value;markDirty();autoSave();});});
+const acEl=$('mkAcento');if(acEl)acEl.addEventListener('input',e=>{cfg.acento=e.target.value;markDirty();autoSave();});
+const acPad=$('mkAcentoPad');if(acPad)acPad.addEventListener('click',()=>{cfg.acento='';markDirty();renderMarca();autoSave();toast('Cor padrão (laranja) restaurada.');});
 $('mkLogoBtn').addEventListener('click',()=>$('mkLogoFile').click());
 $('mkLogoFile').addEventListener('change',e=>{if(e.target.files[0])resizeImg(e.target.files[0],400,400,u=>{cfg.logo=u;markDirty();renderMarca();toast('Logomarca carregada!');});});
 $('mkLogoDel').addEventListener('click',()=>{cfg.logo='';markDirty();renderMarca();});
