@@ -173,6 +173,9 @@ input,select,textarea{font-family:inherit}
       <input type="file" id="fileImport" accept="application/json">
     </div>
     <div class="bcard">
+      <p class="subsec" id="cldStatus">☁️ Sincronização na nuvem: verificando…</p>
+    </div>
+    <div class="bcard">
       <p class="subsec"><b>⚠️ Restaurar padrão:</b> volta às 64 ofertas originais do portal. Suas edições serão perdidas.</p>
       <button class="btn btn-ghost" id="btnReset" style="width:auto;color:#b3261e">↩️ Restaurar ofertas originais</button>
     </div>
@@ -203,6 +206,7 @@ const HASH_KEY='sd-promos-admin-hash';
 const SESSION_KEY='sd-promos-admin-session';
 const CFG_KEY='sd-promos';
 const RESET_CODE='PROMO2026';
+let CLOUDURL='';/* endereço do banco Firebase — sincronizacao em nuvem */
 let cfg=null,dirty=false;
 let STORAGE_OK=true,STORAGE_MSG='';
 try{localStorage.setItem('__sdtest','1');localStorage.removeItem('__sdtest');}catch(e){STORAGE_OK=false;STORAGE_MSG=(e&&(e.name==='QuotaExceededError'||e.code===22))?'O armazenamento do navegador est\u00e1 CHEIO \u2014 as fotos ocupam espa\u00e7o. Na aba Ofertas, remova fotos de ofertas antigas (bot\u00e3o remover foto) ou fa\u00e7a o Backup para liberar espa\u00e7o.':'O navegador est\u00e1 BLOQUEANDO o salvamento \u2014 provavelmente modo an\u00f4nimo/privado ou configura\u00e7\u00e3o de privacidade. Saia do modo an\u00f4nimo e permita cookies/dados de sites para este endere\u00e7o.';}
@@ -213,7 +217,8 @@ async function sha256(txt){const buf=await crypto.subtle.digest('SHA-256',new Te
 function markDirty(){dirty=true;$('saveStatus').textContent='● alterações não salvas';$('barStatus').textContent='● alterações não salvas';}
 let asTimer=null;
 function autoSave(){clearTimeout(asTimer);asTimer=setTimeout(()=>{if(dirty)save();},800);}
-function save(){try{localStorage.setItem(CFG_KEY,JSON.stringify(cfg));}catch(e){$('saveStatus').textContent='\u2717 erro ao salvar';$('barStatus').textContent='\u2717 erro ao salvar';alert('N\u00e3o foi poss\u00edvel salvar! '+(STORAGE_OK?'O armazenamento do navegador est\u00e1 CHEIO \u2014 as fotos ocupam espa\u00e7o. Na aba Ofertas, remova fotos de ofertas antigas (bot\u00e3o remover foto) e salve de novo.':'O navegador est\u00e1 bloqueando o salvamento (modo an\u00f4nimo/privado?). Saia do modo an\u00f4nimo e tente de novo.'));return;}dirty=false;$('saveStatus').textContent='✓ salvo às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});$('barStatus').textContent='✓ salvo';toast('Salvo! Abra o portal para conferir.');}
+function save(){cfg.at=Date.now();try{localStorage.setItem(CFG_KEY,JSON.stringify(cfg));}catch(e){$('saveStatus').textContent='\u2717 erro ao salvar';$('barStatus').textContent='\u2717 erro ao salvar';alert('N\u00e3o foi poss\u00edvel salvar! '+(STORAGE_OK?'O armazenamento do navegador est\u00e1 CHEIO \u2014 as fotos ocupam espa\u00e7o. Na aba Ofertas, remova fotos de ofertas antigas (bot\u00e3o remover foto) e salve de novo.':'O navegador est\u00e1 bloqueando o salvamento (modo an\u00f4nimo/privado?). Saia do modo an\u00f4nimo e tente de novo.'));return;}dirty=false;$('saveStatus').textContent='✓ salvo às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});$('barStatus').textContent=CLOUDURL?'☁️ salvando na nuvem…':'✓ salvo';cloudPush();toast(CLOUDURL?'Salvo! Sincronizando com a nuvem — todos os aparelhos recebem.':'Salvo! Abra o portal para conferir.');}
+function cloudPush(){if(!CLOUDURL)return;try{fetch(CLOUDURL.replace(/\/+$/,'')+'/promos.json',{method:'PUT',body:JSON.stringify(cfg)}).then(function(r){if(r.ok){$('saveStatus').textContent='☁️ salvo na nuvem';$('barStatus').textContent='☁️ na nuvem — vale pra todo aparelho';}}).catch(function(){$('barStatus').textContent='✓ salvo (nuvem indisponível)';});}catch(e){}}
 function loadCfg(){try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||'null');if(c&&Array.isArray(c.promos))return c;}catch(e){}return null;}
 
 /* ---- login ---- */
@@ -270,6 +275,8 @@ async function enter(){
 }
 async function bootAdmin(){
   cfg=loadCfg();
+  if(CLOUDURL){try{const cr=await fetch(CLOUDURL.replace(/\/+$/,'')+'/promos.json');if(cr.ok){const cj=await cr.json();if(cj&&cj.at&&cj.at>((cfg&&cfg.at)||0)){cfg=cj;}}}catch(e){}}
+  {const cs=$('cldStatus');if(cs)cs.textContent=CLOUDURL?'☁️ Sincronização na nuvem: ATIVA — tudo que você salva aparece em qualquer aparelho e no portal na hora.':'☁️ Sincronização na nuvem: ainda não configurada — por enquanto use 📤 Gerar portal para publicar.';}
   if(cfg&&cfg.rod==null){
     try{
       const res=await fetch('index.html');
@@ -294,7 +301,7 @@ async function bootAdmin(){
         }
       }
     }catch(e){}
-    if(!cfg)cfg={wa:'',ig:'',promos:[],nome:'',regiao:'',logo:'',capa:'',hero1:'',hero2:'',anTitulo:'',anTxt:'',rod:'',rodTel:'',rodIg:'',rodLinkTxt:'',rodLinkUrl:'',acento:''};
+    if(!cfg)cfg={wa:'',ig:'',promos:[],nome:'',regiao:'',logo:'',capa:'',hero1:'',hero2:'',anTitulo:'',anTxt:'',rod:'',rodTel:'',rodIg:'',rodLinkTxt:'',rodLinkUrl:'',acento:'',at:0};
   }
   render();
 }
