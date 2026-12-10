@@ -206,7 +206,7 @@ const HASH_KEY='sd-promos-admin-hash';
 const SESSION_KEY='sd-promos-admin-session';
 const CFG_KEY='sd-promos';
 const RESET_CODE='PROMO2026';
-let CLOUDURL='';/* endereço do banco Firebase — sincronizacao em nuvem */
+let CLOUDURL='https://portal-promos-b7af4-default-rtdb.firebaseio.com';/* endereço do banco Firebase — sincronizacao em nuvem */
 let cfg=null,dirty=false;
 let STORAGE_OK=true,STORAGE_MSG='';
 try{localStorage.setItem('__sdtest','1');localStorage.removeItem('__sdtest');}catch(e){STORAGE_OK=false;STORAGE_MSG=(e&&(e.name==='QuotaExceededError'||e.code===22))?'O armazenamento do navegador est\u00e1 CHEIO \u2014 as fotos ocupam espa\u00e7o. Na aba Ofertas, remova fotos de ofertas antigas (bot\u00e3o remover foto) ou fa\u00e7a o Backup para liberar espa\u00e7o.':'O navegador est\u00e1 BLOQUEANDO o salvamento \u2014 provavelmente modo an\u00f4nimo/privado ou configura\u00e7\u00e3o de privacidade. Saia do modo an\u00f4nimo e permita cookies/dados de sites para este endere\u00e7o.';}
