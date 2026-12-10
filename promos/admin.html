@@ -110,7 +110,7 @@ input,select,textarea{font-family:inherit}
       <div class="items-head">RODAPÉ — a linha de baixo do portal</div>
       <div class="grid2">
         <div class="f fdesc"><label>Linha de crédito (quem produz o portal — vazio esconde)</label><input id="mkRod" placeholder="Um produto Oficina do Design · Sites, cardápios digitais e portais"></div>
-        <div class="f"><label>Telefone no rodapé (vazio esconde)</label><input id="mkRodTel" placeholder="(91) 98160-4336"></div>
+        <div class="f"><label>Telefone no rodapé (vazio esconde)</label><input id="mkRodTel" placeholder="(91) 98233-3991"></div>
         <div class="f"><label>Instagram no rodapé (vazio esconde)</label><input id="mkRodIg" placeholder="@oficinadodesign.oficial"></div>
         <div class="f"><label>Link extra — texto (vazio esconde)</label><input id="mkRodLinkTxt" placeholder="Conheça o Cardápio Digital"></div>
         <div class="f"><label>Link extra — endereço (https://...)</label><input id="mkRodLinkUrl" placeholder="../cardapio-demo.html ou https://..."></div>
@@ -158,7 +158,7 @@ input,select,textarea{font-family:inherit}
     <p class="subsec">Estes contatos são usados em todos os botões do portal (ofertas, patrocinadores, cadastro e anuncie aqui).</p>
     <div class="bcard">
       <div class="grid2">
-        <div class="f"><label>WhatsApp do portal (só números, com DDI/DDD)</label><input id="pmWa" inputmode="tel" placeholder="5591981604336"></div>
+        <div class="f"><label>WhatsApp do portal (só números, com DDI/DDD)</label><input id="pmWa" inputmode="tel" placeholder="5591982333991"></div>
         <div class="f"><label>Instagram do portal</label><input id="pmIg" placeholder="https://www.instagram.com/..."></div>
       </div>
     </div>
@@ -375,7 +375,7 @@ $('btnPublicar').addEventListener('click',async()=>{
     const res=await fetch('index.html');
     if(!res.ok)throw new Error('não consegui baixar index.html (abra a administração pelo link do site)');
     let txt=await res.text();
-    txt=txt.replace(/let WA='\d+'/,()=>"let WA='"+(cfg.wa||'5591981604336')+"'");
+    txt=txt.replace(/let WA='\d+'/,()=>"let WA='"+(cfg.wa||'5591982333991')+"'");
     txt=txt.replace(/let IG='[^']*'/,()=>"let IG='"+(cfg.ig||'https://www.instagram.com/oficinadodesign.oficial/')+"'");
     const mine=cfg.promos.map(p=>({loja:p.loja,cat:p.cat,t:p.t,de:Number(p.de)||0,por:Number(p.por)||0,ate:p.ate,d:p.d,tag:p.tag,f:p.f||'',wa:p.wa||'',ig:p.ig||''}));
     txt=txt.replace(/let PROMOS=\[.*?\];\n/ms,()=>"let PROMOS="+JSON.stringify(mine)+";\n");
